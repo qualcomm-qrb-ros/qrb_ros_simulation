@@ -20,6 +20,13 @@ if [ -n "$(docker ps -aq -f name="^${container_name}$")" ]; then
   echo "(the VNC password is the one it was created with, VNC_PASSWORD has no effect here)"
   docker start ${container_name}
 else
+  # the image is only built locally, never pull it from a registry where a
+  # third party could publish an image with the same name
+  if ! docker image inspect ${docker_name}:${docker_tag} > /dev/null 2>&1; then
+    echo "ERROR: image ${docker_name}:${docker_tag} not found locally." >&2
+    echo "Build it first with ./scripts/docker_build.sh" >&2
+    exit 1
+  fi
   docker run -d \
     --name ${container_name} \
     --network host \
