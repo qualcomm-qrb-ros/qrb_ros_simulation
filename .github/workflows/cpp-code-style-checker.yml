@@ -24,6 +24,11 @@ jobs:
       run: |
         SRC=$(git ls-tree --full-tree -r HEAD | grep -e "\.\(c\|h\|hpp\|cpp\)\$" | cut -f 2)
 
+        if [ -z "$SRC" ]; then
+          echo "No C/C++ source files to check."
+          exit 0
+        fi
+
         echo -e "Check source files: \n$SRC\n"
         clang-format -style=file -i $SRC
 
